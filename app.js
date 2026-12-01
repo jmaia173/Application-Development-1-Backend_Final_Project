@@ -3,6 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const logger = require('./middleware/logger');
 const errorHandler = require('./middleware/errorHandler');
+const requireCsrfHeader = require('./middleware/csrf');
 const { authenticate, isAdmin, isAdminOrCoach } = require('./middleware/auth');
 
 const app = express();
@@ -11,12 +12,12 @@ const app = express();
 app.use(cors({
   origin: [
     'http://localhost:5173',
-    /\.vercel\.app$/
+    'https://pitchboard-league-tracker.vercel.app'
   ]
 }));
 app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
 app.use(logger);
+app.use(requireCsrfHeader);
 
 // Public GET reads, token required for everything else (POST/PUT/DELETE)
 const authenticateWrites = (req, res, next) => {
