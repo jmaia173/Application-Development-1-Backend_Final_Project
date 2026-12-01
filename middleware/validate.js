@@ -26,18 +26,33 @@ const validatePlayer = (req, res, next) => {
   next();
 };
 
+const isValidScore = (value) =>
+  value === undefined || value === null || (Number.isInteger(value) && value >= 0);
+
 const validateGame = (req, res, next) => {
-  const { date, location, homeTeamId, awayTeamId } = req.body;
+  const { date, location, homeScore, awayScore, homeTeamId, awayTeamId } = req.body;
   if (!date || !location || !homeTeamId || !awayTeamId) {
     return res.status(400).json({
       error: 'Validation error',
       details: 'Date, location, homeTeamId, and awayTeamId are required'
     });
   }
-  if (homeTeamId === awayTeamId) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date))) {
+    return res.status(400).json({
+      error: 'Validation error',
+      details: 'Date must be a valid YYYY-MM-DD date'
+    });
+  }
+  if (Number(homeTeamId) === Number(awayTeamId)) {
     return res.status(400).json({
       error: 'Validation error',
       details: 'Home and away teams must be different'
+    });
+  }
+  if (!isValidScore(homeScore) || !isValidScore(awayScore)) {
+    return res.status(400).json({
+      error: 'Validation error',
+      details: 'Scores must be whole numbers of 0 or more'
     });
   }
   next();

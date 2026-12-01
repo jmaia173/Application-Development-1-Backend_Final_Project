@@ -37,6 +37,7 @@ app.use('/users', authenticate, isAdmin, require('./routes/users'));
 app.use('/teams', authenticateWrites, require('./routes/teams'));
 app.use('/players', authenticateWrites, require('./routes/players'));
 app.use('/games', authenticateWrites, require('./routes/games'));
+app.use('/reports', authenticate, require('./routes/reports'));
 
 // 404 handler
 app.use((req, res) => {

@@ -6,9 +6,13 @@ const createTestApp = () => {
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
 
-  // Mock admin user for all test requests
+  // Mock user for all test requests: admin id 1 by default.
+  // Tests can override with the x-test-role and x-test-user-id headers.
   app.use((req, res, next) => {
-    req.user = { id: 1, role: 'admin' };
+    req.user = {
+      id: Number(req.headers['x-test-user-id'] || 1),
+      role: req.headers['x-test-role'] || 'admin'
+    };
     next();
   });
 
@@ -17,6 +21,7 @@ const createTestApp = () => {
   app.use('/teams', require('../routes/teams'));
   app.use('/players', require('../routes/players'));
   app.use('/games', require('../routes/games'));
+  app.use('/reports', require('../routes/reports'));
 
   app.get('/', (req, res) => {
     res.status(200).json({ message: 'Sports League API is running' });
