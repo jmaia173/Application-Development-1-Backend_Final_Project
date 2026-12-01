@@ -93,7 +93,8 @@ Anyone can read teams, players, and games without logging in. Writes (POST, PUT,
 - **Registration cannot create admins.** `/auth/register` only accepts the roles `fan` (default) and `coach`; any other role, including `admin`, is rejected with 400. Admin accounts are created by an existing admin through `POST /users` or by the seed script.
 - **Game results are moderated.** Coaches cannot edit games directly. They submit a report that an admin must approve before the game's scores change.
 - **Input validation** on games (valid `YYYY-MM-DD` date, different home and away teams, whole-number scores of 0 or more) and on reports (see below).
-- **CORS** allows `http://localhost:5173` and any `*.vercel.app` origin.
+- **CORS** allows `http://localhost:5173` and this project's own Vercel URLs only (`pitchboard-league-tracker*.vercel.app`). Other origins are blocked.
+- **CSRF defense:** auth uses an `Authorization: Bearer` header, so classic CSRF does not apply. As defense in depth, every non-GET request must send `X-Requested-With: pitchboard`, otherwise the API returns `403 {"error":"Missing or invalid CSRF header"}`. A custom header forces a CORS preflight that only allowed origins pass. When testing with curl, add `-H 'X-Requested-With: pitchboard'` to POST, PUT, and DELETE requests.
 
 ---
 
