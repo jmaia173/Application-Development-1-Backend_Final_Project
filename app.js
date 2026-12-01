@@ -12,7 +12,8 @@ const app = express();
 app.use(cors({
   origin: [
     'http://localhost:5173',
-    'https://pitchboard-league-tracker.vercel.app'
+    // Production domain plus this project's own Vercel aliases (git-main, per-deploy URLs).
+    /^https:\/\/pitchboard-league-tracker(-[a-z0-9-]+)?\.vercel\.app$/
   ]
 }));
 app.use(express.json());
