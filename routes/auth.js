@@ -5,6 +5,9 @@ const jwt = require('jsonwebtoken');
 const { User } = require('../database');
 const { authenticate } = require('../middleware/auth');
 
+// Roles a user may pick for themselves. Admin is never self-assignable.
+const SELF_ASSIGNABLE_ROLES = ['fan', 'coach'];
+
 // POST /auth/register
 router.post('/register', async (req, res) => {
   try {
@@ -13,13 +16,22 @@ router.post('/register', async (req, res) => {
       return res.status(400).json({ error: 'Name, email, and password are required' });
     }
 
+    if (role !== undefined && !SELF_ASSIGNABLE_ROLES.includes(role)) {
+      return res.status(400).json({ error: 'Role must be fan or coach' });
+    }
+
     const existing = await User.findOne({ where: { email } });
     if (existing) {
       return res.status(400).json({ error: 'Email already in use' });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const user = await User.create({ name, email, password: hashedPassword, role });
+    const user = await User.create({
+      name,
+      email,
+      password: hashedPassword,
+      role: role || 'fan'
+    });
     const { password: _, ...userWithoutPassword } = user.toJSON();
     res.status(201).json(userWithoutPassword);
   } catch (err) {

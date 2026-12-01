@@ -19,11 +19,44 @@ describe('Auth API', () => {
       name: 'New User',
       email: 'newuser@test.com',
       password: 'password123',
-      role: 'player'
+      role: 'coach'
     });
     expect(res.statusCode).toBe(201);
     expect(res.body).toHaveProperty('name', 'New User');
+    expect(res.body).toHaveProperty('role', 'coach');
     expect(res.body).not.toHaveProperty('password');
+  });
+
+  test('POST /auth/register - defaults role to fan', async () => {
+    const res = await request(app).post('/auth/register').send({
+      name: 'Default Role',
+      email: 'default@test.com',
+      password: 'password123'
+    });
+    expect(res.statusCode).toBe(201);
+    expect(res.body).toHaveProperty('role', 'fan');
+  });
+
+  test('POST /auth/register - rejects self-assigned admin role', async () => {
+    const res = await request(app).post('/auth/register').send({
+      name: 'Sneaky',
+      email: 'sneaky@test.com',
+      password: 'password123',
+      role: 'admin'
+    });
+    expect(res.statusCode).toBe(400);
+    expect(res.body).toHaveProperty('error', 'Role must be fan or coach');
+  });
+
+  test('POST /auth/register - rejects unknown role', async () => {
+    const res = await request(app).post('/auth/register').send({
+      name: 'Bad Role',
+      email: 'badrole@test.com',
+      password: 'password123',
+      role: 'player'
+    });
+    expect(res.statusCode).toBe(400);
+    expect(res.body).toHaveProperty('error', 'Role must be fan or coach');
   });
 
   test('POST /auth/register - returns 400 when fields missing', async () => {
@@ -37,7 +70,7 @@ describe('Auth API', () => {
       name: 'Duplicate',
       email: 'admin@test.com',
       password: 'password123',
-      role: 'player'
+      role: 'fan'
     });
     expect(res.statusCode).toBe(400);
     expect(res.body).toHaveProperty('error', 'Email already in use');
